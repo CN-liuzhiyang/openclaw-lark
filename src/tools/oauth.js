@@ -178,10 +178,12 @@ export function registerFeishuOAuthTool(api) {
 export async function executeAuthorize(params) {
     const { account, senderOpenId, scope, isBatchAuth, totalAppScopes, alreadyGranted, batchInfo, skipSyntheticMessage, showBatchAuthHint, forceAuth, onAuthComplete, cfg, ticket, } = params;
     const { appId, appSecret, brand, accountId } = account;
-    // 0. Check if the user is the app owner (fail-close: 安全优先).
+    // 0. Check if the user is the app owner or an allowlisted user (fail-close: 安全优先).
     const sdk = LarkClient.fromAccount(account).sdk;
     try {
-        await assertOwnerAccessStrict(account, sdk, senderOpenId);
+        const feishuConfig = cfg?.channels?.feishu;
+        const allowFrom = feishuConfig?.allowFrom ?? feishuConfig?.accounts?.[account.appId]?.allowFrom;
+        await assertOwnerAccessStrict(account, sdk, senderOpenId, allowFrom);
     }
     catch (err) {
         if (err instanceof OwnerAccessDeniedError) {
