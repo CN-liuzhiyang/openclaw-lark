@@ -330,8 +330,9 @@ export class ToolClient {
       });
     }
 
-    // Owner 检查：非 owner 用户直接拒绝（从 uat-client.ts 迁移至此）
-    await assertOwnerAccessStrict(this.account, this.sdk, userOpenId);
+    // Owner 检查：非 owner 用户直接拒绝，但 allowFrom 白名单用户可通过
+    const allowFrom = (this.config.channels?.feishu as { allowFrom?: string[] } | undefined)?.allowFrom ?? [];
+    await assertOwnerAccessStrict(this.account, this.sdk, userOpenId, allowFrom);
 
     // 预检：是否有已存储的 token
     const stored = await getStoredToken(this.account.appId, userOpenId);

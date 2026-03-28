@@ -275,10 +275,11 @@ export async function executeAuthorize(
   } = params;
   const { appId, appSecret, brand, accountId } = account;
 
-  // 0. Check if the user is the app owner (fail-close: 安全优先).
+  // 0. Check if the user is the app owner or allowFrom whitelist (fail-close: 安全优先).
   const sdk = LarkClient.fromAccount(account).sdk;
+  const allowFrom = (cfg?.channels?.feishu as { allowFrom?: string[] } | undefined)?.allowFrom ?? [];
   try {
-    await assertOwnerAccessStrict(account, sdk, senderOpenId);
+    await assertOwnerAccessStrict(account, sdk, senderOpenId, allowFrom);
   } catch (err) {
     if (err instanceof OwnerAccessDeniedError) {
       log.warn(`non-owner user ${senderOpenId} attempted to authorize`);

@@ -118,9 +118,11 @@ const darwinBackend: KeychainBackend = {
 // tokens as AES-256-GCM encrypted files instead of using `secret-tool`.
 //
 // Storage path: ${XDG_DATA_HOME:-~/.local/share}/openclaw-feishu-uat/
+// Fix: /root/.local/share is read-only on server, redirect to ~/.openclaw/
 // ---------------------------------------------------------------------------
 
-const LINUX_UAT_DIR = join(process.env.XDG_DATA_HOME || join(homedir(), '.local', 'share'), 'openclaw-feishu-uat');
+const LINUX_DATA_HOME = process.env.XDG_DATA_HOME || (homedir() === '/root' ? '/root/.openclaw' : join(homedir(), '.local', 'share'));
+const LINUX_UAT_DIR = join(LINUX_DATA_HOME, 'openclaw-feishu-uat');
 const MASTER_KEY_PATH = join(LINUX_UAT_DIR, 'master.key');
 const MASTER_KEY_BYTES = 32; // AES-256
 const IV_BYTES = 12; // GCM recommended
